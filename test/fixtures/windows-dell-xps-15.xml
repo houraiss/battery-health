@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<BatteryReport xmlns="http://schemas.microsoft.com/battery/2012">
+  <Batteries>
+    <Battery>
+      <Id>DELL M59JH18</Id>
+      <Manufacturer>BYD</Manufacturer>
+      <SerialNumber>0000</SerialNumber>
+      <ManufactureDate></ManufactureDate>
+      <Chemistry>LiP</Chemistry>
+      <LongTerm>1</LongTerm>
+      <RelativeCapacity>0</RelativeCapacity>
+      <DesignCapacity>84292</DesignCapacity>
+      <FullChargeCapacity>30073</FullChargeCapacity>
+      <CycleCount>0</CycleCount>
+    </Battery>
+  </Batteries>
+  <RuntimeEstimates>
+    <DesignCapacity>
+      <Capacity>84292</Capacity>
+      <ActiveRuntime>PT3H37M17S</ActiveRuntime>
+    </DesignCapacity>
+  </RuntimeEstimates>
+</BatteryReport>

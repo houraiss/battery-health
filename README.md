@@ -1,0 +1,74 @@
+# Battery Health
+
+A small app that sits next to the clock and shows how much of its original
+capacity your laptop battery still holds. Made for Windows, macOS and Linux.
+
+| System  | Status                                                                |
+| ------- | --------------------------------------------------------------------- |
+| Windows | Tested on a Dell XPS 15 with Windows 11                               |
+| macOS   | Reads sample data from a real MacBook Pro. Not yet run on a Mac       |
+| Linux   | Reads simulated battery files. Not yet run on a Linux laptop          |
+
+## Run it
+
+```
+npm install
+npm start      # run from source
+npm test       # run the tests
+npm run dist   # build an installer into dist/
+```
+
+`npm run dist` builds for the system it runs on: a setup program on Windows, a
+disk image on macOS, a .deb and an AppImage on Linux.
+
+## Ready-made installers
+
+GitHub builds all three versions on every push, installs each one and checks that
+it starts. Open the newest run under
+[Actions](https://github.com/houraiss/battery-health/actions) and scroll to
+**Artifacts** to download them.
+
+| File        | For                                                       |
+| ----------- | --------------------------------------------------------- |
+| `.exe`      | Windows                                                   |
+| `.dmg`      | Any Mac, Intel or Apple silicon                           |
+| `.deb`      | Ubuntu, Debian, Mint and similar                          |
+| `.AppImage` | Other Linux systems                                       |
+
+The installers aren't signed yet, so Windows and macOS warn about them. On a Mac,
+try to open the app once, then go to System Settings > Privacy & Security and
+choose **Open Anyway**.
+
+## Using it
+
+On Windows 11 the icon starts out hidden behind the **^** arrow on the taskbar.
+Drag it next to the clock to keep it in view.
+
+## How health is worked out
+
+    health = what a full charge holds today / what it held when new
+
+| Health       | Shown as |
+| ------------ | -------- |
+| 80% or more  | Good     |
+| 50% to 79%   | Worn     |
+| Below 50%    | Worn out |
+
+80% is the usual point where makers call a battery worn. The 50% line is this
+app's own choice. Both are set in `src/battery/index.js`.
+
+On a Mac the number can differ by a few points from the one in System Settings,
+because Apple adjusts its figure.
+
+## Where the numbers come from
+
+| System  | Source                                     | File                     |
+| ------- | ------------------------------------------ | ------------------------ |
+| Windows | `powercfg /batteryreport`                  | `src/battery/windows.js` |
+| macOS   | `ioreg`, the AppleSmartBattery entry       | `src/battery/macos.js`   |
+| Linux   | `/sys/class/power_supply`                  | `src/battery/linux.js`   |
+
+Everything is read on the computer itself. The app never goes online.
+
+Many laptops don't count charge cycles and report 0 instead. The app shows that
+as "Not reported".

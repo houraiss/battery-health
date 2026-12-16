@@ -1,0 +1,102 @@
+# Builds the app for all three systems on every change, then installs each one
+# and starts it. The finished files are attached to the run as downloads.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: Windows
+            runner: windows-latest
+            expected: No battery found
+          - system: macOS
+            runner: macos-latest
+            expected: No battery found
+          - system: Linux
+            runner: ubuntu-latest
+            expected: 82%
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist
+
+      - name: Install the Windows app
+        if: matrix.system == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process -Wait (Get-Item dist/*.exe) -ArgumentList '/S'
+          "APP=$env:LOCALAPPDATA\Programs\battery-health\Battery Health.exe" >> $env:GITHUB_ENV
+
+      - name: Install the Mac app
+        if: matrix.system == 'macOS'
+        run: |
+          hdiutil attach dist/*.dmg -mountpoint /tmp/disk -nobrowse -quiet
+          cp -R "/tmp/disk/Battery Health.app" /Applications/
+          hdiutil detach /tmp/disk -quiet
+          codesign --verify --deep --strict --verbose "/Applications/Battery Health.app"
+          lipo -archs "/Applications/Battery Health.app/Contents/MacOS/Battery Health"
+          echo "APP=/Applications/Battery Health.app/Contents/MacOS/Battery Health" >> "$GITHUB_ENV"
+
+      - name: Install the Linux app
+        if: matrix.system == 'Linux'
+        run: |
+          sudo apt-get install -y ./dist/*.deb
+          echo "APP=/opt/Battery Health/battery-health" >> "$GITHUB_ENV"
+          # GitHub's computers have no battery, so put a pretend one in its place.
+          mkdir -p /tmp/power/BAT0
+          cd /tmp/power/BAT0
+          echo Battery > type
+          echo Li-poly > technology
+          echo 50500000 > energy_full_design
+          echo 41230000 > energy_full
+          echo 287 > cycle_count
+          sudo mount --bind /tmp/power /sys/class/power_supply
+
+      - name: Start the installed app
+        run: |
+          ${{ matrix.system == 'Linux' && 'xvfb-run -a' || '' }} \
+            node scripts/check-app.mjs "$APP" "${{ matrix.expected }}" screenshot.png
+
+      # Unzipped, so each installer downloads as a plain file.
+      - uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          if-no-files-found: error
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.deb
+      - uses: actions/upload-artifact@v7
+        if: matrix.system == 'Linux'
+        with:
+          archive: false
+          if-no-files-found: error
+          path: dist/*.AppImage
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.system }} screenshot
+          path: screenshot.png

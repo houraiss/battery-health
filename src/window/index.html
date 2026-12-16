@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+    <title>Battery Health</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <svg hidden>
+      <symbol id="icon-good" viewBox="0 0 16 16">
+        <circle cx="8" cy="8" r="7" fill="currentColor"/>
+        <path d="M4.8 8.2l2.2 2.2 4.2-4.6" class="cutout"/>
+      </symbol>
+      <symbol id="icon-worn" viewBox="0 0 16 16">
+        <path d="M8 1.6l6.8 12H1.2z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M8 6v3.6M8 11.9v.1" class="cutout"/>
+      </symbol>
+      <symbol id="icon-wornOut" viewBox="0 0 16 16">
+        <circle cx="8" cy="8" r="7" fill="currentColor"/>
+        <path d="M8 4.4v4.2M8 11.3v.1" class="cutout"/>
+      </symbol>
+      <symbol id="icon-unknown" viewBox="0 0 16 16">
+        <circle cx="8" cy="8" r="7" fill="currentColor"/>
+        <path d="M5 8h6" class="cutout"/>
+      </symbol>
+    </svg>
+
+    <main></main>
+
+    <footer>
+      <label>
+        <span id="startup-label"></span>
+        <input type="checkbox" role="switch" id="startup">
+      </label>
+    </footer>
+
+    <template id="battery">
+      <section>
+        <h1>Battery health</h1>
+        <div class="headline">
+          <div class="gauge" role="img"><div class="level"></div></div>
+          <div>
+            <p class="health"></p>
+            <p class="grade"><svg aria-hidden="true"><use/></svg><span></span></p>
+          </div>
+        </div>
+        <p class="summary"></p>
+        <dl></dl>
+      </section>
+    </template>
+
+    <template id="message">
+      <section class="message">
+        <h1></h1>
+        <p class="summary"></p>
+        <p class="detail"></p>
+      </section>
+    </template>
+
+    <script type="module" src="window.mjs"></script>
+  </body>
+</html>

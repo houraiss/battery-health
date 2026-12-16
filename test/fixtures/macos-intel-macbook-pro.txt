@@ -1,0 +1,22 @@
++-o AppleSmartBattery  <class AppleSmartBattery, id 0x10000026b, registered, matched, active, busy 0 (0 ms), retain 6>
+    {
+      "TimeRemaining" = 137
+      "AppleRawCurrentCapacity" = 1554
+      "AppleRawMaxCapacity" = 5243
+      "ExternalChargeCapable" = Yes
+      "Voltage" = 12078
+      "MaxCapacity" = 5243
+      "Manufacturer" = "DP"
+      "CurrentCapacity" = 1554
+      "LegacyBatteryInfo" = {"Amperage"=3192,"Flags"=7,"Capacity"=5243,"Current"=1554,"Voltage"=12078,"Cycle Count"=455}
+      "BatteryInstalled" = Yes
+      "CycleCount" = 455
+      "BatteryData" = {"StateOfCharge"=30,"CellVoltage"=(4031,4026,4022),"SystemPower"=3778,"DesignCapacity"=6559,"CycleCount"=455,"Voltage"=12043,"Qmax"=(6139,5944,6131)}
+      "DesignCapacity" = 6559
+      "Temperature" = 3110
+      "ManufacturerData" = 
+        00000000: 00 00 00 00 07 02 00 01 32 24 00 00 03 33 30 38 03 30 30 38 03 41 54 4C 00 34 00                ........2$...308.008.ATL.4.
+      "DeviceName" = "bq20z451"
+      "IOGeneralInterest" = "IOCommand is not serializable"
+      "IsCharging" = Yes
+    }

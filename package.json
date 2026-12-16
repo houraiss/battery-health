@@ -1,0 +1,59 @@
+{
+  "name": "battery-health",
+  "productName": "Battery Health",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shows how much of its original capacity your laptop battery still holds.",
+  "repository": "github:houraiss/battery-health",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^45.8.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "app.battery-health",
+    "files": [
+      "src"
+    ],
+    "publish": null,
+    "win": {
+      "target": "nsis",
+      "electronLanguages": [
+        "en-US"
+      ]
+    },
+    "nsis": {
+      "artifactName": "Battery-Health-Setup-${version}.${ext}"
+    },
+    "mac": {
+      "target": {
+        "target": "dmg",
+        "arch": "universal"
+      },
+      "artifactName": "Battery-Health-${version}.${ext}",
+      "category": "public.app-category.utilities",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "linux": {
+      "target": [
+        "deb",
+        "AppImage"
+      ],
+      "artifactName": "Battery-Health-${version}.${ext}",
+      "category": "Utility",
+      "maintainer": "Battery Health",
+      "electronLanguages": [
+        "en-US"
+      ]
+    }
+  }
+}
