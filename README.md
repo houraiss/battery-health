@@ -23,26 +23,35 @@ disk image on macOS, a .deb and an AppImage on Linux.
 
 ## Ready-made installers
 
-GitHub builds all three versions on every push, installs each one and checks that
-it starts. Open the newest run under
-[Actions](https://github.com/houraiss/battery-health/actions) and scroll to
-**Artifacts** to download them.
+Download them from the
+[Releases page](https://github.com/houraiss/battery-health/releases/latest).
 
-| File        | For                                                       |
-| ----------- | --------------------------------------------------------- |
-| `.exe`      | Windows                                                   |
-| `.dmg`      | Any Mac, Intel or Apple silicon                           |
-| `.deb`      | Ubuntu, Debian, Mint and similar                          |
-| `.AppImage` | Other Linux systems                                       |
+| File        | For                              |
+| ----------- | -------------------------------- |
+| `.exe`      | Windows                          |
+| `.dmg`      | Any Mac, Intel or Apple silicon  |
+| `.deb`      | Ubuntu, Debian, Mint and similar |
+| `.AppImage` | Other Linux systems              |
 
 The installers aren't signed yet, so Windows and macOS warn about them. On a Mac,
 try to open the app once, then go to System Settings > Privacy & Security and
 choose **Open Anyway**.
 
+GitHub builds all three versions on every push, installs each one and checks that
+it starts. To put out a new release, raise the version and push:
+
+```
+npm version 0.2.0
+git push
+```
+
 ## Using it
 
 On Windows 11 the icon starts out hidden behind the **^** arrow on the taskbar.
 Drag it next to the clock to keep it in view.
+
+Some Linux desktops, such as plain GNOME, don't show tray icons. Open the app
+again from the applications menu to see its window.
 
 ## How health is worked out
 

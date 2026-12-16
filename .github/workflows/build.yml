@@ -1,10 +1,12 @@
 # Builds the app for all three systems on every change, then installs each one
-# and starts it. The finished files are attached to the run as downloads.
+# and starts it. When package.json has a new version number, the installers also
+# go on the Releases page.
 name: Build
 
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md']
   pull_request:
   workflow_dispatch:
 
@@ -29,6 +31,7 @@ jobs:
           - system: Linux
             runner: ubuntu-latest
             expected: 82%
+            screen: xvfb-run -a
     defaults:
       run:
         shell: bash
@@ -53,6 +56,7 @@ jobs:
       - name: Install the Mac app
         if: matrix.system == 'macOS'
         run: |
+          mkdir /tmp/disk
           hdiutil attach dist/*.dmg -mountpoint /tmp/disk -nobrowse -quiet
           cp -R "/tmp/disk/Battery Health.app" /Applications/
           hdiutil detach /tmp/disk -quiet
@@ -76,27 +80,69 @@ jobs:
           sudo mount --bind /tmp/power /sys/class/power_supply
 
       - name: Start the installed app
-        run: |
-          ${{ matrix.system == 'Linux' && 'xvfb-run -a' || '' }} \
-            node scripts/check-app.mjs "$APP" "${{ matrix.expected }}" screenshot.png
+        run: ${{ matrix.screen }} node scripts/check-app.mjs "$APP" "${{ matrix.expected }}" screenshot.png
 
-      # Unzipped, so each installer downloads as a plain file.
+      - name: Start the AppImage
+        if: matrix.system == 'Linux'
+        run: ${{ matrix.screen }} node scripts/check-app.mjs dist/*.AppImage "${{ matrix.expected }}"
+
+      - name: Uninstall the Windows app
+        if: matrix.system == 'Windows'
+        shell: pwsh
+        run: |
+          # Uninstalling must also undo "Start with Windows", so switch that on first.
+          $startup = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          Set-ItemProperty $startup 'electron.app.Battery Health' $env:APP
+          Start-Process -Wait (Get-Item "$(Split-Path $env:APP)\Uninstall*.exe") -ArgumentList '/S'
+          if (Test-Path $env:APP) { throw 'The app is still installed.' }
+          if ((Get-Item $startup).Property -contains 'electron.app.Battery Health') { throw 'It would still start with Windows.' }
+
+      # Kept for one day only: GitHub's free plan has room for 500 MB, less than
+      # one full set of installers.
       - uses: actions/upload-artifact@v7
         with:
-          archive: false
-          if-no-files-found: error
+          name: installers-${{ matrix.system }}
           path: |
             dist/*.exe
             dist/*.dmg
             dist/*.deb
-      - uses: actions/upload-artifact@v7
-        if: matrix.system == 'Linux'
-        with:
-          archive: false
+            dist/*.AppImage
           if-no-files-found: error
-          path: dist/*.AppImage
+          compression-level: 0
+          retention-days: 1
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: ${{ matrix.system }} screenshot
+          name: screenshot-${{ matrix.system }}
           path: screenshot.png
+
+  release:
+    name: Release
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: installers-*
+          path: installers
+          merge-multiple: true
+      - name: Publish the installers if this version is new
+        run: |
+          version="v$(jq -r .version package.json)"
+          if gh release view "$version" > /dev/null 2>&1; then
+            echo "$version is already out, so there is nothing to publish."
+            exit
+          fi
+          gh release create "$version" installers/* --target "$GITHUB_SHA" --title "Battery Health $version" --notes "
+          | Your computer | File |
+          | --- | --- |
+          | Windows | .exe |
+          | Mac, Intel or Apple silicon | .dmg |
+          | Ubuntu, Debian, Mint | .deb |
+          | Other Linux | .AppImage |"

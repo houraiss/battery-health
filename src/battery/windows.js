@@ -11,8 +11,7 @@ const { promisify } = require('node:util');
 
 const run = promisify(execFile);
 
-// powercfg fails with this code on PCs that have no battery.
-const NO_BATTERY = /0x10d2/i;
+const system32 = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32');
 
 const CHEMISTRY = {
   LION: 'Lithium-ion',
@@ -24,17 +23,25 @@ const CHEMISTRY = {
 };
 
 async function read() {
-  const powercfg = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'powercfg.exe');
+  const powercfg = path.join(system32, 'powercfg.exe');
   const file = path.join(os.tmpdir(), `battery-health-${randomUUID()}.xml`);
   try {
     await run(powercfg, ['/batteryreport', '/xml', '/duration', '1', '/output', file], { windowsHide: true });
     return parse(await fs.readFile(file, 'utf8'));
   } catch (error) {
-    if (NO_BATTERY.test(`${error.stdout}${error.stderr}`)) return [];
-    throw error;
+    // powercfg also fails on PCs that have no battery, and its error code varies.
+    if (await hasBattery()) throw error;
+    return [];
   } finally {
     await fs.rm(file, { force: true });
   }
+}
+
+async function hasBattery() {
+  const powershell = path.join(system32, 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  const count = '@(Get-CimInstance Win32_Battery -ErrorAction Stop).Count';
+  const { stdout } = await run(powershell, ['-NoProfile', '-Command', count], { windowsHide: true });
+  return stdout.trim() !== '0';
 }
 
 function parse(xml) {
