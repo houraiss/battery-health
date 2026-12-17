@@ -25,10 +25,17 @@ if (power && batteries.length > 0) {
 const startup = document.querySelector('#startup');
 document.querySelector('#startup-label').textContent =
   app.platform === 'win32' ? 'Start with Windows' : 'Open at login';
-startup.checked = await app.startsAtLogin();
-startup.addEventListener('change', async () => {
-  startup.checked = await app.setStartsAtLogin(startup.checked);
-});
+if (app.isFromStore) {
+  const button = document.createElement('button');
+  button.textContent = 'Change in Settings';
+  button.addEventListener('click', app.openStartupSettings);
+  startup.replaceWith(button);
+} else {
+  startup.checked = await app.startsAtLogin();
+  startup.addEventListener('change', async () => {
+    startup.checked = await app.setStartsAtLogin(startup.checked);
+  });
+}
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') window.close();

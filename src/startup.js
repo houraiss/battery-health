@@ -1,7 +1,7 @@
 // Starting with the computer. Windows and macOS have a system setting for this;
 // Linux uses a small file in the user's autostart folder.
 
-const { app } = require('electron');
+const { app, shell } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
@@ -39,6 +39,11 @@ async function set(on) {
   return isOn();
 }
 
+/** Electron can't switch on the Microsoft Store version's start-up entry, so this opens Windows' list of them. */
+function openSettings() {
+  return shell.openExternal('ms-settings:startupapps');
+}
+
 function autostartFile() {
   return path.join(app.getPath('appData'), 'autostart', 'battery-health.desktop');
 }
@@ -49,4 +54,4 @@ function isQuietStart() {
   return process.platform === 'darwin' || process.argv.includes(HIDDEN);
 }
 
-module.exports = { isOn, set, isQuietStart };
+module.exports = { isOn, set, openSettings, isQuietStart };

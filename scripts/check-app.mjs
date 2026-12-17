@@ -30,7 +30,8 @@ try {
 
   const tab = await connect(page.webSocketDebuggerUrl);
   const text = await until('the window to fill in', async () => {
-    const { result } = await tab('Runtime.evaluate', { expression: 'document.querySelector("main")?.innerText' });
+    const expression = 'document.querySelector("main")?.innerText && document.body.innerText';
+    const { result } = await tab('Runtime.evaluate', { expression });
     return result.value;
   });
   console.log(`The window says:\n\n${text}\n`);

@@ -1,6 +1,6 @@
 # Builds the app for all three systems on every change, then installs each one
-# and starts it. When package.json has a new version number, the installers also
-# go on the Releases page.
+# and starts it, the Microsoft Store version too. When package.json has a new
+# version number, the installers also go on the Releases page.
 name: Build
 
 on:
@@ -97,6 +97,39 @@ jobs:
           if (Test-Path $env:APP) { throw 'The app is still installed.' }
           if ((Get-Item $startup).Property -contains 'electron.app.Battery Health') { throw 'It would still start with Windows.' }
 
+      - name: Install the Microsoft Store version
+        if: matrix.system == 'Windows'
+        shell: pwsh
+        run: |
+          # Windows only installs signed packages. The Store signs the real one, so
+          # sign a copy with a certificate that only this computer trusts.
+          $identity = (Get-Content package.json | ConvertFrom-Json).build.appx
+          $certificate = New-SelfSignedCertificate -Type Custom -Subject $identity.publisher -KeyUsage DigitalSignature `
+            -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
+          Export-Certificate -Cert $certificate -FilePath test.cer | Out-Null
+          Import-Certificate test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          $signtool = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\signtool.exe" | Sort-Object FullName)[-1].FullName
+          Copy-Item (Get-Item dist/*.appx) test.appx
+          & $signtool sign /fd SHA256 /sha1 $certificate.Thumbprint /q test.appx
+          if ($LASTEXITCODE) { throw 'Signing failed.' }
+          Add-AppxPackage test.appx
+          $package = Get-AppxPackage $identity.identityName
+          "STORE_PACKAGE=$($package.Name)" >> $env:GITHUB_ENV
+          "STORE_APP=$($package.InstallLocation)\app\Battery Health.exe" >> $env:GITHUB_ENV
+
+      # Its "Start with Windows" row opens Windows' own setting instead of a switch.
+      - name: Start the Microsoft Store version
+        if: matrix.system == 'Windows'
+        run: node scripts/check-app.mjs "$STORE_APP" "Change in Settings" store-screenshot.png
+
+      - name: Uninstall the Microsoft Store version
+        if: matrix.system == 'Windows'
+        shell: pwsh
+        run: |
+          Get-AppxPackage $env:STORE_PACKAGE | Remove-AppxPackage
+          if (Get-AppxPackage $env:STORE_PACKAGE) { throw 'The Store version is still installed.' }
+          if (Test-Path $env:STORE_APP) { throw "The Store version's files are still there." }
+
       # Kept for one day only: GitHub's free plan has room for 500 MB, less than
       # one full set of installers.
       - uses: actions/upload-artifact@v7
@@ -110,11 +143,22 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
+      # The file to upload in Partner Center when sending a new version to the Store.
+      - uses: actions/upload-artifact@v7
+        if: matrix.system == 'Windows'
+        with:
+          name: microsoft-store-package
+          path: dist/*.appx
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: screenshot-${{ matrix.system }}
-          path: screenshot.png
+          path: |
+            screenshot.png
+            store-screenshot.png
 
   release:
     name: Release

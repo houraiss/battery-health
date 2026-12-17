@@ -208,6 +208,23 @@ label {
   outline-offset: 2px;
 }
 
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: light-dark(#1b69c2, #5aa5f5);
+  font: inherit;
+}
+
+button:hover {
+  text-decoration: underline;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [role='switch'],
   [role='switch']::before {

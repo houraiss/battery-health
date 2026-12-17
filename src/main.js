@@ -60,6 +60,7 @@ async function start() {
   ipcMain.handle('reading', refresh);
   ipcMain.handle('startup:get', () => startup.isOn());
   ipcMain.handle('startup:set', (_event, on) => startup.set(on === true));
+  ipcMain.handle('startup:settings', () => startup.openSettings());
   ipcMain.on('fit', (_event, height) => showWindow(height));
 
   app.on('activate', openWindow); // macOS: opened again while already running.

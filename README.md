@@ -16,10 +16,13 @@ npm install
 npm start      # run from source
 npm test       # run the tests
 npm run dist   # build an installer into dist/
+npm run icons  # redraw every icon from build/icon.svg
 ```
 
 `npm run dist` builds for the system it runs on: a setup program on Windows, a
-disk image on macOS, a .deb and an AppImage on Linux.
+disk image on macOS, a .deb and an AppImage on Linux. On Windows it also makes
+the package for the Microsoft Store. [store/README.md](store/README.md) explains
+how to send it to the Store, with the texts and pictures for its Store page.
 
 ## Ready-made installers
 
@@ -37,8 +40,9 @@ The installers aren't signed yet, so Windows and macOS warn about them. On a Mac
 try to open the app once, then go to System Settings > Privacy & Security and
 choose **Open Anyway**.
 
-GitHub builds all three versions on every push, installs each one and checks that
-it starts. To put out a new release, raise the version and push:
+GitHub builds all three versions on every push, plus the Microsoft Store package,
+installs each one and checks that it starts. To put out a new release, raise the
+version and push:
 
 ```
 npm version 0.2.0
@@ -77,7 +81,8 @@ because Apple adjusts its figure.
 | macOS   | `ioreg`, the AppleSmartBattery entry       | `src/battery/macos.js`   |
 | Linux   | `/sys/class/power_supply`                  | `src/battery/linux.js`   |
 
-Everything is read on the computer itself. The app never goes online.
+Everything is read on the computer itself. The app never goes online. See
+[PRIVACY.md](PRIVACY.md).
 
 Many laptops don't count charge cycles and report 0 instead. The app shows that
 as "Not reported".
