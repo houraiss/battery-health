@@ -15,6 +15,11 @@ const start = (...args) => spawn(program, [`--user-data-dir=${profile}`, ...args
 
 const app = start('--hidden', `--remote-debugging-port=${port}`);
 const exited = new Promise((resolve) => app.once('exit', () => resolve('exited')));
+process.once('exit', () => {
+  try {
+    fs.rmSync(profile, { recursive: true, maxRetries: 10 });
+  } catch {} // Still in use, so it stays in the temporary folder.
+});
 
 try {
   const browser = await until('the app to start', () => devtools('version'));
