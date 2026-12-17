@@ -3,11 +3,11 @@
 A small app that sits next to the clock and shows how much of its original
 capacity your laptop battery still holds. Made for Windows, macOS and Linux.
 
-| System  | Status                                                                |
-| ------- | --------------------------------------------------------------------- |
-| Windows | Tested on a Dell XPS 15 with Windows 11                               |
-| macOS   | Reads sample data from a real MacBook Pro. Not yet run on a Mac       |
-| Linux   | Reads simulated battery files. Not yet run on a Linux laptop          |
+| System  | Status                                                                                                    |
+| ------- | --------------------------------------------------------------------------------------------------------- |
+| Windows | Used on a Dell XPS 15 with Windows 11                                                                     |
+| macOS   | Starts on Intel and Apple silicon Macs. Battery reading only tried on sample data from a real MacBook Pro |
+| Linux   | Starts on Ubuntu and Fedora with a simulated battery. Not yet tried on a real laptop                      |
 
 ## Run it
 
