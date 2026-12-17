@@ -5,6 +5,7 @@
   --ink-quiet: light-dark(#666666, #9c9c9c);
   --line: light-dark(#e7e7e7, #303030);
   --accent: light-dark(#257de0, #338ced);
+  --heart: light-dark(#bf3989, #e0609f);
   --status: #8c8c8c;
 }
 
@@ -23,6 +24,7 @@ html {
 }
 
 body {
+  position: relative;
   background: var(--surface);
   color: var(--ink);
   font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -223,6 +225,39 @@ button:hover {
 button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* Sits in the top corner, on the same line as the first heading. */
+#donate {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-quiet);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+#donate[hidden] {
+  display: none;
+}
+
+#donate svg {
+  width: 13px;
+  height: 13px;
+  color: var(--heart);
+}
+
+#donate:hover {
+  border-color: color-mix(in srgb, var(--heart) 45%, var(--line));
+  color: var(--ink);
+  text-decoration: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

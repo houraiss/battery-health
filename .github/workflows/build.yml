@@ -1,6 +1,7 @@
 # Builds the app for all three systems on every change, then installs each one
-# and starts it, the Microsoft Store version too. When package.json has a new
-# version number, the installers also go on the Releases page.
+# and starts it, the Microsoft Store version too. Packs the Chrome extension and
+# tries it in Chrome. When package.json has a new version number, the
+# installers also go on the Releases page.
 name: Build
 
 on:
@@ -44,6 +45,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+
+      - name: Pack the Chrome extension and try it in Chrome
+        if: matrix.system == 'Linux'
+        run: |
+          npm run chrome
+          node scripts/check-extension.mjs google-chrome chrome-screenshot.png
+
       - run: npm run dist
 
       - name: Install the Windows app
@@ -51,24 +59,24 @@ jobs:
         shell: pwsh
         run: |
           Start-Process -Wait (Get-Item dist/*.exe) -ArgumentList '/S'
-          "APP=$env:LOCALAPPDATA\Programs\battery-health\Battery Health.exe" >> $env:GITHUB_ENV
+          "APP=$env:LOCALAPPDATA\Programs\battery-health\Battery Grade.exe" >> $env:GITHUB_ENV
 
       - name: Install the Mac app
         if: matrix.system == 'macOS'
         run: |
           mkdir /tmp/disk
           hdiutil attach dist/*.dmg -mountpoint /tmp/disk -nobrowse -quiet
-          cp -R "/tmp/disk/Battery Health.app" /Applications/
+          cp -R "/tmp/disk/Battery Grade.app" /Applications/
           hdiutil detach /tmp/disk -quiet
-          codesign --verify --deep --strict --verbose "/Applications/Battery Health.app"
-          lipo -archs "/Applications/Battery Health.app/Contents/MacOS/Battery Health"
-          echo "APP=/Applications/Battery Health.app/Contents/MacOS/Battery Health" >> "$GITHUB_ENV"
+          codesign --verify --deep --strict --verbose "/Applications/Battery Grade.app"
+          lipo -archs "/Applications/Battery Grade.app/Contents/MacOS/Battery Grade"
+          echo "APP=/Applications/Battery Grade.app/Contents/MacOS/Battery Grade" >> "$GITHUB_ENV"
 
       - name: Install the Linux app
         if: matrix.system == 'Linux'
         run: |
           sudo apt-get install -y ./dist/*.deb
-          echo "APP=/opt/Battery Health/battery-health" >> "$GITHUB_ENV"
+          echo "APP=/opt/Battery Grade/battery-health" >> "$GITHUB_ENV"
           # GitHub's computers have no battery, so put a pretend one in its place.
           mkdir -p /tmp/power/BAT0
           cd /tmp/power/BAT0
@@ -92,10 +100,10 @@ jobs:
         run: |
           # Uninstalling must also undo "Start with Windows", so switch that on first.
           $startup = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-          Set-ItemProperty $startup 'electron.app.Battery Health' $env:APP
+          Set-ItemProperty $startup 'electron.app.Battery Grade' $env:APP
           Start-Process -Wait (Get-Item "$(Split-Path $env:APP)\Uninstall*.exe") -ArgumentList '/S'
           if (Test-Path $env:APP) { throw 'The app is still installed.' }
-          if ((Get-Item $startup).Property -contains 'electron.app.Battery Health') { throw 'It would still start with Windows.' }
+          if ((Get-Item $startup).Property -contains 'electron.app.Battery Grade') { throw 'It would still start with Windows.' }
 
       - name: Install the Microsoft Store version
         if: matrix.system == 'Windows'
@@ -115,7 +123,7 @@ jobs:
           Add-AppxPackage test.appx
           $package = Get-AppxPackage $identity.identityName
           "STORE_PACKAGE=$($package.Name)" >> $env:GITHUB_ENV
-          "STORE_APP=$($package.InstallLocation)\app\Battery Health.exe" >> $env:GITHUB_ENV
+          "STORE_APP=$($package.InstallLocation)\app\Battery Grade.exe" >> $env:GITHUB_ENV
 
       # Its "Start with Windows" row opens Windows' own setting instead of a switch.
       - name: Start the Microsoft Store version
@@ -152,6 +160,14 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+      # The file to upload in the Chrome Web Store's developer dashboard.
+      - uses: actions/upload-artifact@v7
+        if: matrix.system == 'Linux'
+        with:
+          name: chrome-web-store-package
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -159,6 +175,7 @@ jobs:
           path: |
             screenshot.png
             store-screenshot.png
+            chrome-screenshot.png
 
   release:
     name: Release
@@ -183,7 +200,7 @@ jobs:
             echo "$version is already out, so there is nothing to publish."
             exit
           fi
-          gh release create "$version" installers/* --target "$GITHUB_SHA" --title "Battery Health $version" --notes "
+          gh release create "$version" installers/* --target "$GITHUB_SHA" --title "Battery Grade $version" --notes "
           | Your computer | File |
           | --- | --- |
           | Windows | .exe |

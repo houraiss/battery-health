@@ -14,15 +14,13 @@ installs it without any security warning. Publishing is free for individuals.
    government ID and a selfie taken on your phone.
 4. The publisher name you choose is shown under the app in the Store.
 
-## 2. Reserve the app's name
+## 2. Reserve the name Battery Grade
 
 In Partner Center, open **Apps and games**, click **New product**, then
-**MSIX or PWA app**. Type a name, click **Check availability**, then
-**Reserve product name**. You can reserve more than one and pick later.
-
-"Battery Health" is too close to an app called "BatteryHealth" that is already
-in the Store. These names were free on 17 December 2026: **Battery Grade** and
-**How's My Battery**. Avoid "Battery Vitals": a Mac app already uses it.
+**MSIX or PWA app**. Type `Battery Grade`, click **Check availability**, then
+**Reserve product name**. It was free on 17 December 2026, in the Microsoft
+Store and the Chrome Web Store alike. If someone has taken it since, the app's
+name has to change too, starting with `productName` in `package.json`.
 
 ## 3. Copy three values into the app
 
@@ -36,9 +34,9 @@ Open the new app in Partner Center, then **Product management** >
 | Package/Identity/Publisher              | `publisher`            |
 | Package/Properties/PublisherDisplayName | `publisherDisplayName` |
 
-The app also needs the new name, and version 1.0.0 or higher, because the Store
-doesn't take version numbers that start with 0. Raising the version also puts
-the new installers on the GitHub Releases page.
+The app also needs version 1.0.0 or higher, because the Store doesn't take
+version numbers that start with 0. Raising the version also puts the new
+installers on the GitHub Releases page.
 
 ## 4. Fill in the submission
 
@@ -67,8 +65,9 @@ section, in order:
 
 Choose the kind of app that isn't a game, then answer No to every question. The
 app has no violence, no chat between users, no location sharing, no purchases,
-no gambling and no web browsing. Microsoft shares the publisher name and email
-with the rating body, IARC.
+no gambling and no web browsing. Its Donate button only opens a web page in the
+browser, so it isn't a purchase in the app. Microsoft shares the publisher name
+and email with the rating body, IARC.
 
 ### Packages
 
@@ -94,6 +93,8 @@ A small battery icon on the taskbar fills up to match, so you can check at a gla
 • The battery's type, maker and model
 
 The numbers come from Windows itself, so there is nothing to set up. The app has no ads and no account, collects nothing and never connects to the internet.
+
+It's free. If it helps you, the Donate button opens a page in your browser where you can support it. Donating is optional and unlocks nothing: the app is complete without it.
 
 You need a laptop or tablet with a built-in battery. A few batteries don't report their original capacity. Health can't be worked out for those, and the app says so.
 ```
@@ -165,6 +166,8 @@ Please test it on a laptop or tablet with a built-in battery. On a computer with
 The app opens a small window when it starts. The window closes when you click elsewhere, and the app keeps running as an icon in the notification area next to the clock. If the icon isn't visible, click the ^ arrow. Click the icon, or start the app again from the Start menu, to reopen the window. Right-click the icon and choose Quit to close the app.
 
 "Start with Windows" is off by default. Its "Change in Settings" link opens Settings > Apps > Startup, where the app can be switched on.
+
+The Donate button at the top of the window opens our donation page on Ko-fi in the default browser. Ko-fi and PayPal take any payment on their own secure pages; the app never handles payment details. Donating is voluntary and unlocks nothing in the app, so, as policy 10.8.2 allows, it uses this third-party provider rather than the Microsoft Store purchase API.
 
 No account, sign-in or internet connection is needed.
 ```

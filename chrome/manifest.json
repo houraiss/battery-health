@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Battery Grade – Charge Reminders",
+  "short_name": "Battery Grade",
+  "description": "Shows your laptop's charge, and reminds you to unplug at 80% and to plug in at 20%, so the battery wears more slowly.",
+  "version": "1.0.0",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Battery Grade",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
+  },
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "permissions": ["notifications", "offscreen", "storage"]
+}

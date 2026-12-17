@@ -1,6 +1,6 @@
 <!-- Lists the app under Settings > Apps > Startup, switched off until someone turns it on. -->
 <desktop:Extension xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
   Category="windows.startupTask" EntryPoint="Windows.FullTrustApplication"
-  Executable="app\Battery Health.exe" uap10:Parameters="--hidden">
-  <desktop:StartupTask TaskId="BatteryHealth" Enabled="false" DisplayName="Battery Health" />
+  Executable="app\Battery Grade.exe" uap10:Parameters="--hidden">
+  <desktop:StartupTask TaskId="BatteryGrade" Enabled="false" DisplayName="Battery Grade" />
 </desktop:Extension>

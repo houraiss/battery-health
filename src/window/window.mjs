@@ -37,6 +37,14 @@ if (app.isFromStore) {
   });
 }
 
+const donationSite = await app.donationSite();
+if (donationSite) {
+  const donate = document.querySelector('#donate');
+  donate.title = `Opens ${donationSite} in your browser. Donating is optional: the app stays free.`;
+  donate.addEventListener('click', app.openDonationPage);
+  donate.hidden = false;
+}
+
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') window.close();
 });

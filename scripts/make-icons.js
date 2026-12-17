@@ -1,6 +1,7 @@
 // Draws every icon file from build/icon.svg: the app's own icon, the set that
-// Windows picks from for the Microsoft Store version, and the one for its Store
-// page. Run it after changing the drawing: npx electron scripts/make-icons.js
+// Windows picks from for the Microsoft Store version, the one for its Store
+// page, and the Chrome extension's. Run it after changing the drawing:
+// npm run icons
 
 const { app, BrowserWindow } = require('electron');
 const fs = require('node:fs/promises');
@@ -9,6 +10,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const svg = path.join(root, 'build/icon.svg');
 
+// Each file's width and height, and optionally how big to draw the icon in it.
 const files = { 'build/icon.png': [1024, 1024], 'store/icon.png': [300, 300] };
 for (const scale of [100, 200, 400]) {
   for (const [name, width, height] of [
@@ -28,12 +30,19 @@ for (const size of [16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256]) {
   }
 }
 
+// Chrome wants a margin around the larger ones: its 128-pixel icon should show a
+// 96-pixel square. The drawing's own square fills 7/8 of it.
+files['chrome/icons/16.png'] = [16, 16];
+files['chrome/icons/32.png'] = [32, 32];
+files['chrome/icons/48.png'] = [48, 48, 41];
+files['chrome/icons/128.png'] = [128, 128, 110];
+
 app.whenReady().then(async () => {
   const page = new BrowserWindow({ show: false }).webContents;
   await page.loadURL('about:blank');
   const drawing = `data:image/svg+xml;base64,${await fs.readFile(svg, 'base64')}`;
   await fs.rm(path.join(root, 'build/appx'), { recursive: true, force: true });
-  for (const [file, [width, height]] of Object.entries(files)) {
+  for (const [file, [width, height, size = Math.min(width, height)]] of Object.entries(files)) {
     const png = await page.executeJavaScript(`(async () => {
       const image = new Image();
       image.src = '${drawing}';
@@ -41,7 +50,7 @@ app.whenReady().then(async () => {
       const canvas = document.createElement('canvas');
       canvas.width = ${width};
       canvas.height = ${height};
-      const size = Math.min(canvas.width, canvas.height);
+      const size = ${size};
       canvas.getContext('2d').drawImage(image, (canvas.width - size) / 2, (canvas.height - size) / 2, size, size);
       return canvas.toDataURL().split(',')[1];
     })()`);

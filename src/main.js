@@ -8,10 +8,12 @@ const {
   powerMonitor,
   screen,
   session,
+  shell,
   Tray,
 } = require('electron');
 const path = require('node:path');
 const { readBatteries, weakest } = require('./battery');
+const links = require('./links');
 const startup = require('./startup');
 const { drawTrayIcon } = require('./tray-icon');
 
@@ -61,6 +63,8 @@ async function start() {
   ipcMain.handle('startup:get', () => startup.isOn());
   ipcMain.handle('startup:set', (_event, on) => startup.set(on === true));
   ipcMain.handle('startup:settings', () => startup.openSettings());
+  ipcMain.handle('donate:site', () => (links.donate ? new URL(links.donate).hostname : null));
+  ipcMain.handle('donate:open', () => links.donate && shell.openExternal(links.donate));
   ipcMain.on('fit', (_event, height) => showWindow(height));
 
   app.on('activate', openWindow); // macOS: opened again while already running.

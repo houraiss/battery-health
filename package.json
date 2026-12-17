@@ -1,16 +1,18 @@
 {
   "name": "battery-health",
-  "productName": "Battery Health",
+  "productName": "Battery Grade",
   "version": "0.1.0",
   "private": true,
-  "description": "Shows how much of its original capacity your laptop battery still holds.",
+  "description": "Grades your laptop battery by how much of its original capacity it still holds.",
   "repository": "github:houraiss/battery-health",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
     "test": "node --test",
     "dist": "electron-builder",
-    "icons": "electron scripts/make-icons.js"
+    "icons": "electron scripts/make-icons.js",
+    "pictures": "electron scripts/make-pictures.js",
+    "chrome": "node scripts/make-extension.js"
   },
   "devDependencies": {
     "electron": "^45.8.0",
@@ -32,15 +34,15 @@
       ]
     },
     "nsis": {
-      "artifactName": "Battery-Health-Setup-${version}.${ext}",
+      "artifactName": "Battery-Grade-Setup-${version}.${ext}",
       "packElevateHelper": false
     },
     "appx": {
-      "artifactName": "Battery-Health-Store-${version}.${ext}",
-      "identityName": "BatteryHealth",
-      "publisher": "CN=Battery Health",
-      "publisherDisplayName": "Battery Health",
-      "applicationId": "BatteryHealth",
+      "artifactName": "Battery-Grade-Store-${version}.${ext}",
+      "identityName": "BatteryGrade",
+      "publisher": "CN=Battery Grade",
+      "publisherDisplayName": "Battery Grade",
+      "applicationId": "BatteryGrade",
       "backgroundColor": "#0b7d26",
       "customExtensionsPath": "build/store-startup.xml",
       "minVersion": "10.0.19041.0",
@@ -51,7 +53,7 @@
         "target": "dmg",
         "arch": "universal"
       },
-      "artifactName": "Battery-Health-${version}.${ext}",
+      "artifactName": "Battery-Grade-${version}.${ext}",
       "category": "public.app-category.utilities",
       "identity": "-",
       "hardenedRuntime": false,
@@ -64,9 +66,9 @@
         "deb",
         "AppImage"
       ],
-      "artifactName": "Battery-Health-${version}.${ext}",
+      "artifactName": "Battery-Grade-${version}.${ext}",
       "category": "Utility",
-      "maintainer": "Battery Health",
+      "maintainer": "Battery Grade",
       "electronLanguages": [
         "en-US"
       ]

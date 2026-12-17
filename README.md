@@ -1,7 +1,9 @@
-# Battery Health
+# Battery Grade
 
-A small app that sits next to the clock and shows how much of its original
-capacity your laptop battery still holds. Made for Windows, macOS and Linux.
+A small app that sits next to the clock and grades your laptop battery: how much
+of its original capacity it still holds. Made for Windows, macOS and Linux. A
+Chrome extension goes with it, which reminds you when to unplug and when to
+charge.
 
 | System  | Status                                                                                                    |
 | ------- | --------------------------------------------------------------------------------------------------------- |
@@ -15,8 +17,10 @@ capacity your laptop battery still holds. Made for Windows, macOS and Linux.
 npm install
 npm start      # run from source
 npm test       # run the tests
-npm run dist   # build an installer into dist/
-npm run icons  # redraw every icon from build/icon.svg
+npm run dist      # build an installer into dist/
+npm run chrome    # pack the Chrome extension into dist/
+npm run icons     # redraw every icon from build/icon.svg
+npm run pictures  # redraw the pictures for the store pages
 ```
 
 `npm run dist` builds for the system it runs on: a setup program on Windows, a
@@ -40,14 +44,34 @@ The installers aren't signed yet, so Windows and macOS warn about them. On a Mac
 try to open the app once, then go to System Settings > Privacy & Security and
 choose **Open Anyway**.
 
-GitHub builds all three versions on every push, plus the Microsoft Store package,
-installs each one and checks that it starts. To put out a new release, raise the
-version and push:
+GitHub builds all three versions on every push, plus the Microsoft Store package
+and the Chrome extension, installs each one and checks that it starts. To put out
+a new release, raise the version and push:
 
 ```
 npm version 0.2.0
 git push
 ```
+
+## The Chrome extension
+
+The extension is in `chrome/`. Chrome doesn't let extensions see how worn a
+battery is, only its charge, so the extension does what it can with that: it
+shows the charge and reminds you to unplug at 80% and to plug in at 20%, which
+slows the wear down. It points to this app for the battery's grade.
+
+To try it, open `chrome://extensions`, switch on **Developer mode**, click
+**Load unpacked** and choose the `chrome` folder.
+`node scripts/check-extension.mjs` loads it into Chrome with an empty profile
+and checks that it works. [store/chrome/README.md](store/chrome/README.md)
+explains how to send it to the Chrome Web Store.
+
+## Donations
+
+The app's window and the extension's popup both have a Donate button that opens
+a donation page in the browser. It stays hidden until the page's address is
+filled in, in `src/links.js` for the app and in `chrome/links.mjs` for the
+extension. A test checks that both have the same address.
 
 ## Using it
 
