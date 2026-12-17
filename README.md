@@ -46,12 +46,15 @@ choose **Open Anyway**.
 
 GitHub builds all three versions on every push, plus the Microsoft Store package
 and the Chrome extension, installs each one and checks that it starts. To put out
-a new release, raise the version and push:
+a new release, write what's new under a heading for the new version in
+[CHANGELOG.md](CHANGELOG.md) and commit it, then raise the version and push:
 
 ```
-npm version 0.2.0
+npm version 0.3.0
 git push
 ```
+
+The release page shows that part of CHANGELOG.md under the download table.
 
 ## The Chrome extension
 

@@ -200,10 +200,15 @@ jobs:
             echo "$version is already out, so there is nothing to publish."
             exit
           fi
-          gh release create "$version" installers/* --target "$GITHUB_SHA" --title "Battery Grade $version" --notes "
+          cat > notes.md <<'EOF'
           | Your computer | File |
           | --- | --- |
           | Windows | .exe |
           | Mac, Intel or Apple silicon | .dmg |
           | Ubuntu, Debian, Mint | .deb |
-          | Other Linux | .AppImage |"
+          | Other Linux | .AppImage |
+          EOF
+          # Under the table, what's new: this version's part of CHANGELOG.md.
+          changes="$(awk -v heading="## ${version#v}" '$0 == heading { keep = 1; next } /^## / { keep = 0 } keep' CHANGELOG.md)"
+          if [ -n "$changes" ]; then printf "\n## What's new\n%s\n" "$changes" >> notes.md; fi
+          gh release create "$version" installers/* --target "$GITHUB_SHA" --title "Battery Grade $version" --notes-file notes.md
