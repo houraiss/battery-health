@@ -1,6 +1,6 @@
 // Loads the Chrome extension into Chrome with a new, empty profile and checks
-// that it works: the popup shows the charge, the battery watcher runs only
-// while reminders are on, and a reminder shows up.
+// that it works: the popup shows the charge and the Donate link, the battery
+// watcher runs only while reminders are on, and a reminder shows up.
 // Usage: node scripts/check-extension.mjs [path to Chrome] [screenshot.png]
 
 import { spawn } from 'node:child_process';
@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { DONATE } from '../chrome/links.mjs';
 
 // An empty path means the usual place.
 const chrome = process.argv[2] || defaultChrome();
@@ -88,6 +89,15 @@ try {
   console.log(`The popup says:\n${text.trim()}\n`);
   for (const expected of ['Charge reminders', 'Get the app']) {
     if (!text.includes(expected)) throw new Error(`The popup doesn't say "${expected}".`);
+  }
+  if (DONATE) {
+    const donate = "document.querySelector('#donate')";
+    await until('the Donate link shows', async () => !(await evaluate(`${donate}.hidden`)));
+    const { href, target } = await evaluate(`(({ href, target }) => ({ href, target }))(${donate})`);
+    if (href !== DONATE || target !== '_blank') {
+      throw new Error(`The Donate link should open ${DONATE} in a new tab, not ${href} (target "${target}").`);
+    }
+    console.log(`The Donate link opens ${DONATE} in a new tab.`);
   }
 
   await until('the battery watcher is open', watcherIsOpen);

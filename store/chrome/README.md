@@ -12,7 +12,7 @@ version in the name. GitHub makes it on every push: open the latest run of the
 **Build** workflow and download **chrome-web-store-package**. `npm run chrome`
 makes the same file in `dist/`.
 
-The Donate link only shows once the donation page is filled in. See
+Its Donate link opens [ko-fi.com/gregard](https://ko-fi.com/gregard). See
 **Donations** in the main [README](../../README.md).
 
 ## 2. Upload it
@@ -89,6 +89,8 @@ If the dashboard asks for notes for the reviewers:
 Please try it on a laptop. On a computer without a battery, such as a virtual machine, Chrome reports the charge as 100% and plugged in, so the popup shows "Plugged in, Full" and no reminder appears. That is expected.
 
 A reminder appears when the charge reaches 80% while charging, or drops to 20% on battery. The switch in the popup turns the reminders off and on. No account or sign-in is needed.
+
+The Donate link opens our Ko-fi page in a new tab. Donating is optional and unlocks nothing, and the extension itself handles no payments.
 ```
 
 ## 7. Submit

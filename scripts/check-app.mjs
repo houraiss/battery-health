@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import links from '../src/links.js';
 
 const [program, expected, screenshot] = process.argv.slice(2);
 const port = 9333;
@@ -40,6 +41,15 @@ try {
     fs.writeFileSync(screenshot, data, 'base64');
   }
   if (!text.includes(expected)) throw new Error(`Expected the window to say "${expected}"`);
+  if (links.donate) {
+    const site = new URL(links.donate).hostname;
+    await until(`a Donate button that opens ${site}`, async () => {
+      const expression = "document.querySelector('#donate:not([hidden])')?.title";
+      const { result } = await tab('Runtime.evaluate', { expression });
+      return result.value?.includes(site);
+    });
+    console.log(`The Donate button opens ${site}.`);
+  }
 
   (await connect(browser.webSocketDebuggerUrl))('Browser.close');
   if ((await Promise.race([exited, sleep(15_000)])) !== 'exited') throw new Error("The app didn't quit");

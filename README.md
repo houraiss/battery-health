@@ -69,9 +69,11 @@ explains how to send it to the Chrome Web Store.
 ## Donations
 
 The app's window and the extension's popup both have a Donate button that opens
-a donation page in the browser. It stays hidden until the page's address is
-filled in, in `src/links.js` for the app and in `chrome/links.mjs` for the
-extension. A test checks that both have the same address.
+the Ko-fi page [ko-fi.com/gregard](https://ko-fi.com/gregard) in the browser. It
+uses the page's permanent address, which keeps working if the page is renamed.
+The address is in `src/links.js` for the app and in `chrome/links.mjs` for the
+extension, and a test checks that both are the same. With an empty address, the
+button stays hidden.
 
 ## Using it
 
