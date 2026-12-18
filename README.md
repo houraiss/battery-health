@@ -2,8 +2,8 @@
 
 A small app that sits next to the clock and grades your laptop battery: how much
 of its original capacity it still holds. Made for Windows, macOS and Linux. A
-Chrome extension goes with it, which reminds you when to unplug and when to
-charge.
+[Chrome extension](https://chromewebstore.google.com/detail/battery-grade-%E2%80%93-charge-re/ahoialokhhdikhcaokghmalglledepmm) goes with it, which reminds you when to unplug and
+when to charge.
 
 | System  | Status                                                                                                    |
 | ------- | --------------------------------------------------------------------------------------------------------- |
@@ -61,10 +61,11 @@ The release page shows that part of CHANGELOG.md under the download table.
 The extension is in `chrome/`. Chrome doesn't let extensions see how worn a
 battery is, only its charge, so the extension does what it can with that: it
 shows the charge and reminds you to unplug at 80% and to plug in at 20%, which
-slows the wear down. It points to this app for the battery's grade.
+slows the wear down. It points to this app for the battery's grade. Get it from
+the [Chrome Web Store](https://chromewebstore.google.com/detail/battery-grade-%E2%80%93-charge-re/ahoialokhhdikhcaokghmalglledepmm).
 
-To try it, open `chrome://extensions`, switch on **Developer mode**, click
-**Load unpacked** and choose the `chrome` folder.
+To try a changed copy, open `chrome://extensions`, switch on **Developer mode**,
+click **Load unpacked** and choose the `chrome` folder.
 `node scripts/check-extension.mjs` loads it into Chrome with an empty profile
 and checks that it works. [store/chrome/README.md](store/chrome/README.md)
 explains how to send it to the Chrome Web Store.

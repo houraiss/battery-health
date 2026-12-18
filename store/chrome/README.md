@@ -1,5 +1,10 @@
 # Chrome Web Store
 
+The extension was published on 18 December 2026, as
+[Battery Grade – Charge Reminders](https://chromewebstore.google.com/detail/battery-grade-%E2%80%93-charge-re/ahoialokhhdikhcaokghmalglledepmm), item ID
+`ahoialokhhdikhcaokghmalglledepmm`. To send a new version, see
+**Later versions** below.
+
 The Chrome version is a small extension. Chrome doesn't let extensions see how
 worn a battery is, so it shows the charge instead, and reminds you to unplug at
 80% and to plug in at 20%, which slows the wear down. For the battery's grade,

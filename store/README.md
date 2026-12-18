@@ -18,9 +18,10 @@ installs it without any security warning. Publishing is free for individuals.
 
 In Partner Center, open **Apps and games**, click **New product**, then
 **MSIX or PWA app**. Type `Battery Grade`, click **Check availability**, then
-**Reserve product name**. It was free on 17 December 2026, in the Microsoft
-Store and the Chrome Web Store alike. If someone has taken it since, the app's
-name has to change too, starting with `productName` in `package.json`.
+**Reserve product name**. It was free on 17 December 2026 in the Microsoft
+Store, and the Chrome extension has used it since. If someone has taken it in
+the meantime, the app's name has to change too, starting with `productName` in
+`package.json`. A reservation lasts three months, so submit the app before then.
 
 ## 3. Copy three values into the app
 
@@ -59,15 +60,19 @@ section, in order:
 - **Website**: `https://github.com/houraiss/battery-health`
 - **Support contact info**: `https://github.com/houraiss/battery-health/issues`
 - **Phone number and address**: optional for individuals.
-- **Product declarations** and **System requirements**: leave them as they are.
+- **Product declarations**: tick **This product allows users to make purchases,
+  but does not use the Microsoft Store commerce system**. Donations through the
+  Donate button go to Ko-fi rather than through the Store, and policy 10.8.2
+  asks for that to be noted. Leave the other boxes as they are.
+- **System requirements**: leave them as they are.
 
 ### Age ratings
 
 Choose the kind of app that isn't a game, then answer No to every question. The
-app has no violence, no chat between users, no location sharing, no purchases,
-no gambling and no web browsing. Its Donate button only opens a web page in the
-browser, so it isn't a purchase in the app. Microsoft shares the publisher name
-and email with the rating body, IARC.
+app has no violence, no chat between users, no location sharing, no gambling and
+no web browsing, and it sells nothing: a donation through the Donate button buys
+nothing in the app. Microsoft shares the publisher name and email with the
+rating body, IARC.
 
 ### Packages
 
@@ -167,7 +172,7 @@ The app opens a small window when it starts. The window closes when you click el
 
 "Start with Windows" is off by default. Its "Change in Settings" link opens Settings > Apps > Startup, where the app can be switched on.
 
-The Donate button at the top of the window opens our donation page on Ko-fi in the default browser. Ko-fi and PayPal take any payment on their own secure pages; the app never handles payment details. Donating is voluntary and unlocks nothing in the app, so, as policy 10.8.2 allows, it uses this third-party provider rather than the Microsoft Store purchase API.
+The Donate button at the top of the window opens our donation page on Ko-fi in the default browser. Ko-fi and PayPal take any payment on their own secure pages; the app never handles payment details. Donating is voluntary and unlocks nothing in the app, so, as policy 10.8.2 allows, it uses this third-party provider rather than the Microsoft Store purchase API. For the same reason, the product declaration about purchases outside the Microsoft Store commerce system is ticked.
 
 No account, sign-in or internet connection is needed.
 ```
