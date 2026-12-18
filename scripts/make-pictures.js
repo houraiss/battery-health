@@ -1,6 +1,7 @@
-// Draws the pictures for the Microsoft Store and Chrome Web Store pages from the
-// app's real window and the extension's real popup, filled with sample
-// batteries. Run it after changing how either one looks: npm run pictures
+// Draws the pictures for the Microsoft Store and Chrome Web Store pages: the
+// screenshots from the app's real window and the extension's real popup,
+// filled with sample batteries, and the Store's other pictures from the app's
+// icon. Run it after changing how any of them look: npm run pictures
 
 const { app, BrowserWindow, nativeTheme } = require('electron');
 const fs = require('node:fs/promises');
@@ -73,6 +74,22 @@ const pictures = {
   },
 };
 
+// The Microsoft Store's other pictures: the battery and pulse from the app's
+// icon, large, on its green. Each box in Partner Center takes one picture in
+// either of the two sizes it lists, and these are drawn at twice the size given
+// here, which is the larger one, for sharp 4K screens.
+// battery: where its middle goes, and its size (1 is the icon's own size).
+// beat: how far the pulse's two beats are from the sides.
+// name: the words, where their baseline goes, and their size.
+const art = {
+  // 16:9 Super hero art, at the top of the Store page. Microsoft wants no words in it.
+  'store/hero.png': { size: [1920, 1080], battery: [960, 440, 0.765], beat: 250 },
+  // 2:3 Poster art, which Partner Center labels 9:16.
+  'store/poster.png': { size: [720, 1080], battery: [360, 300, 0.525], beat: 78, name: ['Battery Grade', 605, 75] },
+  // 1:1 Box art.
+  'store/box-art.png': { size: [1080, 1080], battery: [540, 290, 0.55], beat: 132, name: ['Battery Grade', 612, 96] },
+};
+
 app.disableHardwareAcceleration();
 app.on('window-all-closed', () => {});
 app.whenReady().then(async () => {
@@ -90,8 +107,19 @@ app.whenReady().then(async () => {
   }
   const icon = `data:image/svg+xml;base64,${await fs.readFile(path.join(root, 'build/icon.svg'), 'base64')}`;
   await save('store/chrome/small-promo-tile.png', await canvas.executeJavaScript(`(${promoTile})(${JSON.stringify(icon)})`));
-  await save('store/hero.png', await canvas.executeJavaScript(`(${heroArt})()`));
+  for (const [file, picture] of Object.entries(art)) {
+    const { png, bottom, contrast } = await canvas.executeJavaScript(`(${drawArt})(${JSON.stringify(picture)})`);
+    // Microsoft may put its own text over the bottom third of these pictures,
+    // and asks for a contrast of at least 4.5 to 1 behind an app's name.
+    if (bottom > (picture.size[1] * 2) / 3) throw new Error(`${file}: the battery and the name must stay out of the bottom third.`);
+    if (picture.name && contrast < 4.5) throw new Error(`${file}: the name stands out ${contrast.toFixed(2)} to 1, less than 4.5 to 1.`);
+    await save(file, png);
+    if (picture.name) console.log(`  Its name stands out ${contrast.toFixed(1)} to 1. Microsoft asks for 4.5 to 1.`);
+  }
   app.exit();
+}).catch((error) => {
+  console.error(error);
+  app.exit(1);
 });
 
 /** Opens the page off screen with the sample data and returns a picture of it. */
@@ -134,7 +162,7 @@ async function save(file, base64) {
   console.log(`Drew ${file}`);
 }
 
-// The two functions below run inside the page, which has a canvas to draw on.
+// The functions below run inside the page, which has a canvas to draw on.
 
 /** Puts the pictures on a background: in the middle, or on the right of a title. */
 async function compose({ size: [width, height], background, shown, text }) {
@@ -253,45 +281,49 @@ async function promoTile(iconUrl) {
 }
 
 /**
- * The wide picture at the top of the Microsoft Store page. Microsoft wants no
- * words and no app screens in it, the main thing in the middle and nothing
- * important in the bottom third, which the Store may cover.
+ * One of the Microsoft Store's own pictures, from the list above. Says how low
+ * the battery and the name reach, and how well the name stands out from the
+ * lightest spot behind it, worked out the way the WCAG accessibility rules do.
  */
-async function heroArt() {
-  const [width, height] = [1920, 1080];
-  const canvas = Object.assign(document.createElement('canvas'), { width, height });
+async function drawArt({ size: [width, height], battery: [cx, cy, scale], beat: margin, name }) {
+  const ratio = 2;
+  const canvas = Object.assign(document.createElement('canvas'), { width: width * ratio, height: height * ratio });
   const c = canvas.getContext('2d');
-  const gradient = c.createLinearGradient(0, 0, width, height);
+  c.scale(ratio, ratio);
+  // The sizes below were drawn for hero.png's battery, whose scale is 0.765.
+  const k = scale / 0.765;
+
+  // Behind a name, the green darkens downwards, so the white name stands out.
+  const gradient = name ? c.createLinearGradient(0, 0, 0, height) : c.createLinearGradient(0, 0, width, height);
   gradient.addColorStop(0, '#13a137');
-  gradient.addColorStop(1, '#075a1b');
+  gradient.addColorStop(1, name ? '#033d11' : '#075a1b');
   c.fillStyle = gradient;
   c.fillRect(0, 0, width, height);
 
-  // The battery from the app's icon (build/icon.svg), large, in the upper middle.
-  const [cx, cy, scale] = [960, 440, 0.765];
+  // The battery from the app's icon (build/icon.svg).
   const at = (x, y) => [cx + (x - 512) * scale, cy + (y - 512) * scale];
 
-  const glow = c.createRadialGradient(cx, cy, 0, cx, cy, 600);
+  const glow = c.createRadialGradient(cx, cy, 0, cx, cy, 600 * k);
   glow.addColorStop(0, 'rgba(255, 255, 255, 0.2)');
   glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
   c.fillStyle = glow;
   c.fillRect(0, 0, width, height);
   c.strokeStyle = 'rgba(255, 255, 255, 0.07)';
-  c.lineWidth = 3;
+  c.lineWidth = 3 * k;
   for (const radius of [360, 470, 580]) {
     c.beginPath();
-    c.arc(cx, cy, radius, 0, Math.PI * 2);
+    c.arc(cx, cy, radius * k, 0, Math.PI * 2);
     c.stroke();
   }
 
   // The icon's pulse, running across the picture and through the battery.
   const [, base] = at(0, 552);
-  const beat = (x) => [[x, base], [x + 32, base - 60], [x + 80, base + 90], [x + 112, base - 40], [x + 140, base]];
+  const beat = (x) => [[x, base], [x + 32 * k, base - 60 * k], [x + 80 * k, base + 90 * k], [x + 112 * k, base - 40 * k], [x + 140 * k, base]];
   c.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-  c.lineWidth = 12;
+  c.lineWidth = 12 * k;
   c.lineCap = c.lineJoin = 'round';
   c.beginPath();
-  for (const point of [[-20, base], ...beat(250), ...beat(1530), [width + 20, base]]) c.lineTo(...point);
+  for (const point of [[-20, base], ...beat(margin), ...beat(width - margin - 140 * k), [width + 20, base]]) c.lineTo(...point);
   c.stroke();
 
   // Cap and body as one shape, so that neither casts a shadow on the other.
@@ -302,8 +334,9 @@ async function heroArt() {
   };
   c.save();
   c.shadowColor = 'rgba(0, 0, 0, 0.3)';
-  c.shadowBlur = 60;
-  c.shadowOffsetY = 20;
+  // Unlike the shapes, shadows don't grow with c.scale.
+  c.shadowBlur = 60 * k * ratio;
+  c.shadowOffsetY = 20 * k * ratio;
   c.fillStyle = '#ffffff';
   c.beginPath();
   box(424, 172, 600, 262, 28);
@@ -316,5 +349,28 @@ async function heroArt() {
   c.beginPath();
   for (const point of [[368, 552], [440, 552], [484, 436], [560, 656], [604, 552], [656, 552]]) c.lineTo(...at(...point));
   c.stroke();
-  return canvas.toDataURL().split(',')[1];
+
+  let bottom = at(0, 852)[1];
+  let contrast = null;
+  if (name) {
+    const [words, y, size] = name;
+    c.font = `700 ${size}px "Segoe UI", system-ui, sans-serif`;
+    c.textAlign = 'center';
+    const measured = c.measureText(words);
+    const left = cx - measured.actualBoundingBoxLeft;
+    const right = cx + measured.actualBoundingBoxRight;
+    const top = y - measured.actualBoundingBoxAscent;
+    bottom = y + measured.actualBoundingBoxDescent;
+    const [x0, y0] = [Math.floor(left * ratio), Math.floor(top * ratio)];
+    const { data } = c.getImageData(x0, y0, Math.ceil(right * ratio) - x0, Math.ceil(bottom * ratio) - y0);
+    const linear = (value) => ((value /= 255) <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    let lightest = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      lightest = Math.max(lightest, 0.2126 * linear(data[i]) + 0.7152 * linear(data[i + 1]) + 0.0722 * linear(data[i + 2]));
+    }
+    contrast = 1.05 / (lightest + 0.05);
+    c.fillStyle = '#ffffff';
+    c.fillText(words, cx, y);
+  }
+  return { png: canvas.toDataURL().split(',')[1], bottom, contrast };
 }
