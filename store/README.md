@@ -22,6 +22,7 @@ In Partner Center, open **Apps and games**, click **New product**, then
 Store, and the Chrome extension has used it since. If someone has taken it in
 the meantime, the app's name has to change too, starting with `productName` in
 `package.json`. A reservation lasts three months, so submit the app before then.
+Battery Grade was reserved on 18 December 2026.
 
 ## 3. Copy three values into the app
 
@@ -35,9 +36,12 @@ Open the new app in Partner Center, then **Product management** >
 | Package/Identity/Publisher              | `publisher`            |
 | Package/Properties/PublisherDisplayName | `publisherDisplayName` |
 
-The app also needs version 1.0.0 or higher, because the Store doesn't take
-version numbers that start with 0. Raising the version also puts the new
-installers on the GitHub Releases page.
+They have been in `package.json` since 18 December 2026. The Store shows the
+publisher as **Gregard**.
+
+The Store doesn't take version numbers that start with 0, so the first Store
+version is 1.0.0. Raising the version also puts the new installers on the
+GitHub Releases page.
 
 ## 4. Fill in the submission
 
@@ -131,7 +135,9 @@ captions:
 
 They show the app's real window with sample batteries.
 
-**Store logos**: upload `icon.png` as the **1:1 App tile icon**.
+**Store logos**: upload `icon.png` as the **1:1 App tile icon**, and `hero.png`
+as the **16:9 Super hero art**, the wide picture at the top of the app's page.
+Microsoft wants no words in that one, so it only shows the icon's battery.
 
 **Short description**
 
@@ -151,7 +157,7 @@ charge cycles
 battery life
 ```
 
-**Copyright and trademark info**: `© 2026` followed by your publisher name.
+**Copyright and trademark info**: `© 2026 Gregard`
 
 **Additional system requirements**, under **Minimum hardware**:
 

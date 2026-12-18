@@ -90,6 +90,7 @@ app.whenReady().then(async () => {
   }
   const icon = `data:image/svg+xml;base64,${await fs.readFile(path.join(root, 'build/icon.svg'), 'base64')}`;
   await save('store/chrome/small-promo-tile.png', await canvas.executeJavaScript(`(${promoTile})(${JSON.stringify(icon)})`));
+  await save('store/hero.png', await canvas.executeJavaScript(`(${heroArt})()`));
   app.exit();
 });
 
@@ -248,5 +249,72 @@ async function promoTile(iconUrl) {
   c.font = `600 17px ${font}`;
   c.fillText('Charge reminders that', 190, 192);
   c.fillText('help your battery last', 190, 214);
+  return canvas.toDataURL().split(',')[1];
+}
+
+/**
+ * The wide picture at the top of the Microsoft Store page. Microsoft wants no
+ * words and no app screens in it, the main thing in the middle and nothing
+ * important in the bottom third, which the Store may cover.
+ */
+async function heroArt() {
+  const [width, height] = [1920, 1080];
+  const canvas = Object.assign(document.createElement('canvas'), { width, height });
+  const c = canvas.getContext('2d');
+  const gradient = c.createLinearGradient(0, 0, width, height);
+  gradient.addColorStop(0, '#13a137');
+  gradient.addColorStop(1, '#075a1b');
+  c.fillStyle = gradient;
+  c.fillRect(0, 0, width, height);
+
+  // The battery from the app's icon (build/icon.svg), large, in the upper middle.
+  const [cx, cy, scale] = [960, 440, 0.765];
+  const at = (x, y) => [cx + (x - 512) * scale, cy + (y - 512) * scale];
+
+  const glow = c.createRadialGradient(cx, cy, 0, cx, cy, 600);
+  glow.addColorStop(0, 'rgba(255, 255, 255, 0.2)');
+  glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  c.fillStyle = glow;
+  c.fillRect(0, 0, width, height);
+  c.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+  c.lineWidth = 3;
+  for (const radius of [360, 470, 580]) {
+    c.beginPath();
+    c.arc(cx, cy, radius, 0, Math.PI * 2);
+    c.stroke();
+  }
+
+  // The icon's pulse, running across the picture and through the battery.
+  const [, base] = at(0, 552);
+  const beat = (x) => [[x, base], [x + 32, base - 60], [x + 80, base + 90], [x + 112, base - 40], [x + 140, base]];
+  c.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+  c.lineWidth = 12;
+  c.lineCap = c.lineJoin = 'round';
+  c.beginPath();
+  for (const point of [[-20, base], ...beat(250), ...beat(1530), [width + 20, base]]) c.lineTo(...point);
+  c.stroke();
+
+  // Cap and body as one shape, so that neither casts a shadow on the other.
+  const box = (x1, y1, x2, y2, radius) => {
+    const [left, top] = at(x1, y1);
+    const [right, bottom] = at(x2, y2);
+    c.roundRect(left, top, right - left, bottom - top, radius * scale);
+  };
+  c.save();
+  c.shadowColor = 'rgba(0, 0, 0, 0.3)';
+  c.shadowBlur = 60;
+  c.shadowOffsetY = 20;
+  c.fillStyle = '#ffffff';
+  c.beginPath();
+  box(424, 172, 600, 262, 28);
+  box(300, 228, 724, 852, 92);
+  c.fill();
+  c.restore();
+
+  c.strokeStyle = '#0b7d26';
+  c.lineWidth = 46 * scale;
+  c.beginPath();
+  for (const point of [[368, 552], [440, 552], [484, 436], [560, 656], [604, 552], [656, 552]]) c.lineTo(...at(...point));
+  c.stroke();
   return canvas.toDataURL().split(',')[1];
 }

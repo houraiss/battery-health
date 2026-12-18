@@ -1,7 +1,7 @@
 {
   "name": "battery-health",
   "productName": "Battery Grade",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Grades your laptop battery by how much of its original capacity it still holds.",
   "repository": "github:houraiss/battery-health",
@@ -39,9 +39,9 @@
     },
     "appx": {
       "artifactName": "Battery-Grade-Store-${version}.${ext}",
-      "identityName": "BatteryGrade",
-      "publisher": "CN=Battery Grade",
-      "publisherDisplayName": "Battery Grade",
+      "identityName": "Gregard.BatteryGrade",
+      "publisher": "CN=0DDC0733-C3BD-43BC-A16F-C3E3B2694ECD",
+      "publisherDisplayName": "Gregard",
       "applicationId": "BatteryGrade",
       "backgroundColor": "#0b7d26",
       "customExtensionsPath": "build/store-startup.xml",

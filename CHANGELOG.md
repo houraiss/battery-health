@@ -4,6 +4,11 @@ The release page of each version shows its part of this file, under the
 download table. Keep each point on one line: the release page breaks lines
 where the text does.
 
+## 1.0.0
+
+- This is the version sent to the Microsoft Store. The app itself is the same as 0.2.0, so there's no need to update from that.
+- Still on Battery Health 0.1.0? Follow the update steps in the [0.2.0 notes](https://github.com/houraiss/battery-health/releases/tag/v0.2.0).
+
 ## 0.2.0
 
 - Battery Health is now called Battery Grade.
